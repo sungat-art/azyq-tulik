@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Азық-түлікті дұрыс таңдау | Интерактивті сабақ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Times New Roman шрифтін негізгі стиль ретінде орнату */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 0;
+            background-image: url('https://ken-zhyloi.kz/images/moloko.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: #1a202c;
+            transition: background-image 0.5s ease-in-out; /* Фон ауысқанда бірқалыпты өту */
+            font-size: 1.1rem; /* Жалпы қаріпті үлкейту */
+        }
+
+        /* Тақырыптар үшін де Times New Roman, бірақ қалыңдау */
+        h1, h2, h3, h4 { 
+            font-family: 'Times New Roman', Times, serif; 
+            font-weight: bold;
+        }
+
+        .tab-content { 
+            display: none; 
+            min-height: 80vh;
+            border-radius: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .tab-content.active { display: flex; flex-direction: column; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ГЛАССМОРФИЗМ - МӨЛДІРЛІК ПЕН БҰЛДЫРЛЫҚТЫ КҮШЕЙТУ */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25); /* Жоғары мөлдірлік */
+            backdrop-filter: blur(18px); /* Күшті бұлдырлату */
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-link {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .nav-link.active {
+            background-color: rgba(5, 150, 105, 0.85);
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+        .interjection-btn {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .interjection-btn:hover {
+            background-color: #059669;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .feedback-option {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .feedback-option:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .feedback-option.selected {
+            border: 3px solid #10b981;
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.6); border-radius: 10px; }
+
+        input, textarea {
+            background: rgba(255, 255, 255, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            font-size: 1rem !important;
+        }
+        
+        input:focus, textarea:focus {
+            background: rgba(255, 255, 255, 0.6) !important;
+            outline: none;
+            border-color: #10b981 !important;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Navigation -->
+    <nav class="bg-white/30 backdrop-blur-xl border-b border-white/20 py-2 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-700 p-1.5 rounded-lg shadow-md">
+                    <i class="fas fa-leaf text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold text-slate-900 uppercase">Азық-түлікті дұрыс таңдау</h1>
+                </div>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+                <button onclick="openTab('tab1')" class="nav-link active whitespace-nowrap px-4 py-1.5 rounded-lg transition-all bg-white/40 border border-white/50 text-slate-800">1. Кіріспе</button>
+                <button onclick="openTab('tab2')" class="nav-link whitespace-nowrap px-4 py-1.5 rounded-lg transition-all bg-white/40 border border-white/50 text-slate-800">2. Тапсырма</button>
+                <button onclick="openTab('tab3')" class="nav-link whitespace-nowrap px-4 py-1.5 rounded-lg transition-all bg-white/40 border border-white/50 text-slate-800">3. Грамматика</button>
+                <button onclick="openTab('tab4')" class="nav-link whitespace-nowrap px-4 py-1.5 rounded-lg transition-all bg-white/40 border border-white/50 text-slate-800">4. Дәрумен</button>
+                <button onclick="openTab('tab5')" class="nav-link whitespace-nowrap px-4 py-1.5 rounded-lg transition-all bg-white/40 border border-white/50 text-slate-800">5. Кеңес</button>
+                <button onclick="openTab('tab6')" class="nav-link whitespace-nowrap px-4 py-1.5 rounded-lg transition-all bg-white/40 border border-white/50 text-slate-800">6. Қорытынды</button>
+                <button onclick="openTab('tab7')" class="nav-link whitespace-nowrap px-4 py-1.5 rounded-lg transition-all bg-white/40 border border-white/50 text-slate-800">7. Кері байланыс</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-4">
+
+        <!-- TAB 1: Intro -->
+        <div id="tab1" class="tab-content active p-4 md:p-12 justify-center items-center">
+            <div class="glass-card p-6 md:p-12 max-w-2xl w-full text-center">
+                <i class="fas fa-quote-left text-emerald-800 text-4xl mb-6 opacity-60"></i>
+                <div class="mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-900 leading-tight mb-4">
+                        «Ауырсаң, айран іш, <br> Сіңірің түйілсе, сүт іш»
+                    </h2>
+                    <p class="text-sm font-bold text-emerald-800 tracking-widest uppercase italic">Халық даналығы</p>
+                </div>
+                <p class="text-slate-900 font-bold text-lg leading-relaxed mb-6">
+                    Бұл мақалдың мағынасын қалай түсінесіз? Адам денсаулығы мен табиғи өнімдердің байланысы туралы ойыңызды жазыңыз.
+                </p>
+                <textarea class="w-full p-4 rounded-xl outline-none shadow-sm placeholder:text-slate-600" rows="3" placeholder="Өз ойыңызды осында қысқаша жазыңыз..."></textarea>
+            </div>
+        </div>
+
+        <!-- TAB 2: Task 1 & 5 -->
+        <div id="tab2" class="tab-content p-4">
+            <div class="grid md:grid-cols-2 gap-6 items-start">
+                <div class="glass-card p-6 border-l-4 border-emerald-600">
+                    <h3 class="text-sm font-bold text-emerald-950 mb-4 uppercase flex items-center gap-2">
+                        <i class="fas fa-headphones"></i> 1-ТАПСЫРМА. Тыңдалым
+                    </h3>
+                    <div class="bg-white/20 p-5 rounded-xl text-base font-bold text-slate-900 leading-relaxed mb-4">
+                        <p class="mb-3 text-emerald-900 uppercase text-xs tracking-wider">Сұрақтар:</p>
+                        <ul class="space-y-3">
+                            <li>1. Автор неліктен осы тақырыпты қозғады деп ойлайсың?</li>
+                            <li>2. Қой етін пайдалану туралы автордың көзқарасы қандай?</li>
+                        </ul>
+                    </div>
+                    <textarea class="w-full p-4 rounded-xl h-40 outline-none" placeholder="Жауапты жазыңыз..."></textarea>
+                </div>
+
+                <div class="glass-card p-6 border-r-4 border-blue-600">
+                    <h3 class="text-sm font-bold text-blue-950 mb-4 uppercase flex items-center gap-2">
+                        <i class="fas fa-search"></i> 5-ТАПСЫРМА. Ізденіс
+                    </h3>
+                    <div class="space-y-4 overflow-y-auto max-h-[400px] pr-2 custom-scroll">
+                        <p class="text-sm font-bold text-slate-900 italic mb-2">Сұрақтарға жауап бер:</p>
+                        <div class="p-4 bg-white/20 rounded-lg text-sm font-bold text-slate-900">
+                            <p class="mb-2 border-b border-blue-300 pb-2">1. Спорттық жарыстардан кейін қалай тамақтану керек?</p>
+                            <input type="text" class="w-full bg-transparent border-none py-1 focus:ring-0">
+                        </div>
+                        <div class="p-4 bg-white/20 rounded-lg text-sm font-bold text-slate-900">
+                            <p class="mb-2 border-b border-blue-300 pb-2">2. Қашықтыққа жүгіруде қандай тағамдар пайдалы?</p>
+                            <input type="text" class="w-full bg-transparent border-none py-1 focus:ring-0">
+                        </div>
+                        <div class="p-4 bg-white/20 rounded-lg text-sm font-bold text-slate-900">
+                            <p class="mb-2 border-b border-blue-300 pb-2">3. Физикалық сынақтардың денсаулыққа әсері...</p>
+                            <input type="text" class="w-full bg-transparent border-none py-1 focus:ring-0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Grammar -->
+        <div id="tab3" class="tab-content p-4 items-center justify-center">
+            <div class="glass-card p-8 md:p-10 max-w-5xl w-full border-b-4 border-indigo-700/60">
+                <div class="grid md:grid-cols-2 gap-10">
+                    <div class="space-y-6">
+                        <h2 class="text-base font-bold text-indigo-950 flex items-center gap-2 uppercase tracking-wide">
+                            <i class="fas fa-book-reader"></i> Тілдік бағдар
+                        </h2>
+                        <div class="bg-indigo-50/20 p-6 rounded-xl text-base leading-relaxed font-bold text-slate-900">
+                            <p class="text-indigo-900 mb-4 uppercase text-xs tracking-widest underline underline-offset-4">Одағайлардың ерекшелігі:</p>
+                            <ul class="space-y-3">
+                                <li>• Негізінде, одағайлар түрленбейді.</li>
+                                <li>• Оларға тән жұрнақтар жоқ. Жалғауды көп қабылдамайды.</li>
+                                <li class="bg-white/40 p-4 rounded-lg mt-4 italic text-indigo-900 border border-indigo-200">
+                                    Ерекшелік: Кейбір одағайларға -ла, -ле, -да, -де, -та, -те, -шыл, -шіл жұрнақтары жалғанып, басқа сөз табына (етістікке) айналады. <br> 
+                                    М: ойбайлау, айт-айттап, алақайлап, айтақшыл.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-white/20 p-8 rounded-xl border border-dashed border-indigo-300">
+                        <h4 class="text-xs font-bold mb-8 text-center text-indigo-950 uppercase tracking-[0.2em]">Тәжірибелік тапсырма</h4>
+                        <div class="space-y-10">
+                            <div class="text-base font-bold text-slate-900">
+                                <p class="mb-4 italic leading-relaxed">1. <span id="gram1" class="border-b-2 border-indigo-600 px-4 font-bold text-indigo-950 tracking-widest">...</span>, мұндай пайдалы тағамды көрмеппін!</p>
+                                <div class="flex gap-4">
+                                    <button onclick="setG(1, 'Пай-пай')" class="interjection-btn">Пай-пай</button>
+                                    <button onclick="setG(1, 'Түу')" class="interjection-btn">Түу</button>
+                                </div>
+                            </div>
+                            <div class="text-base font-bold text-slate-900">
+                                <p class="mb-4 italic leading-relaxed">2. <span id="gram2" class="border-b-2 border-indigo-600 px-4 font-bold text-indigo-950 tracking-widest">...</span>, жарамдылық мерзімі өтіп кетіпті!</p>
+                                <div class="flex gap-4">
+                                    <button onclick="setG(2, 'Алақай')" class="interjection-btn">Алақай</button>
+                                    <button onclick="setG(2, 'Ойбай-ай')" class="interjection-btn">Ойбай-ай</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Vitamin D -->
+        <div id="tab4" class="tab-content p-4 items-center justify-center">
+            <div class="glass-card p-6 md:p-10 max-w-6xl w-full flex flex-col lg:flex-row gap-8">
+                <div class="lg:w-3/5 flex flex-col">
+                    <div class="flex items-center gap-4 mb-6">
+                        <i class="fas fa-sun text-amber-700 text-4xl animate-pulse"></i>
+                        <h2 class="text-lg font-bold text-amber-950 uppercase tracking-tighter">«Д» дәрумені тапшы болса...</h2>
+                    </div>
+                    <div class="bg-white/40 p-8 rounded-2xl text-base text-slate-950 space-y-5 leading-loose overflow-y-auto max-h-[450px] custom-scroll font-bold shadow-inner">
+                        <p class="text-amber-950 underline decoration-amber-300">Қалыпты тіршілік етуде дәрумендер тобы аса маңызды рөлге ие.</p>
+                        <p>«Күн дәрумені» аталатын «Д» дәруменінің қызметі ерекше. Ол жетіспесе, бала аурушаң, ашуланшақ, тершең болады. Д дәрумені адам терісінде Күннің ультракүлгін сәулелерінің әсерінен түзіледі.</p>
+                        <p>Әрине, бұл дәруменді күнделікті ішетін тағамнан да аламыз, бірақ ол жеткіліксіз. Дәрумен балық майында, уылдырығында, жұмыртқаның сарысында, жануарлардың бауырында, сүт өнімдерінде мол. Өзен, көлдің балығына қарағанда, теңіз балығында көп.</p>
+                        <p>Алайда еліміздің барлық аймағы бірдей шуақты емес, алты ай қысы бар дала тұрғындарында бұл тапшылық айқын сезіледі. Мамандар бақылауда ұстауды кеңес береді.</p>
+                        <div class="pt-4 border-t border-amber-300 text-xs flex justify-between uppercase font-bold text-amber-900">
+                            <span>Анар Төлеуханқызы</span>
+                            <span>«Егемен Қазақстан»</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:w-2/5 flex flex-col gap-6">
+                    <div class="bg-amber-700/80 text-white p-6 rounded-2xl shadow-md">
+                        <h3 class="text-xs font-bold uppercase mb-4 tracking-widest"><i class="fas fa-edit mr-1"></i> 3-ТАПСЫРМА</h3>
+                        <p class="text-sm mb-4 opacity-90">Проблемалық сұрақтар құрастыр:</p>
+                        <div class="space-y-3">
+                            <input type="text" class="w-full p-3 rounded-lg outline-none placeholder:text-white/50" placeholder="1-сұрақ жаз...">
+                            <input type="text" class="w-full p-3 rounded-lg outline-none placeholder:text-white/50" placeholder="2-сұрақ жаз...">
+                        </div>
+                    </div>
+                    <div class="bg-white/40 p-6 rounded-2xl border-2 border-amber-300 flex-grow">
+                        <h3 class="text-xs font-bold text-amber-950 uppercase mb-3 underline underline-offset-2">4-ТАПСЫРМА. Негізгі идея</h3>
+                        <textarea class="w-full p-3 rounded-lg outline-none h-32 font-bold" placeholder="Түпкі ойды жазыңыз..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Grocery Tips -->
+        <div id="tab5" class="tab-content p-4">
+            <div class="grid md:grid-cols-2 gap-6 h-full items-stretch">
+                <div class="glass-card p-8 border-t-4 border-emerald-700 shadow-xl">
+                    <h2 class="text-sm font-bold text-emerald-950 mb-6 uppercase border-b border-emerald-300 pb-3">Азық-түлік таңдау ережесі</h2>
+                    <div class="space-y-5 font-bold text-slate-900 text-base leading-relaxed">
+                        <div class="flex gap-5 bg-white/30 p-4 rounded-xl hover:bg-white/50 transition-all">
+                            <i class="fas fa-calendar-check text-2xl text-emerald-700 shrink-0"></i>
+                            <p><strong>МЕРЗІМІ:</strong> Тауар қаптамасында өнімнің шығарылған уақыты, мерзімі нақты жазылуы керек. Жапсырылған мерзім — өнімнің ескіргені.</p>
+                        </div>
+                        <div class="flex gap-5 bg-white/30 p-4 rounded-xl hover:bg-white/50 transition-all">
+                            <i class="fas fa-list-ul text-2xl text-emerald-700 shrink-0"></i>
+                            <p><strong>ҚҰРАМЫ:</strong> «Құрамы» деген жазудан кейін қай қоспа бірінші тұрса — сол көп деген сөз. Құнды өнімде ақуыз, минералдар болады.</p>
+                        </div>
+                        <div class="flex gap-5 bg-white/30 p-4 rounded-xl hover:bg-white/50 transition-all">
+                            <i class="fas fa-shield-virus text-2xl text-emerald-700 shrink-0"></i>
+                            <p><strong>«Е» КОДЫ:</strong> Бұл қоспаның қауіпсіздік тексеруінен өткенін және пайдалануға рұқсат етілгенін білдіреді.</p>
+                        </div>
+                        <div class="p-5 bg-red-700/80 text-white rounded-2xl text-sm font-bold italic shadow-lg flex items-center gap-5">
+                            <i class="fas fa-triangle-exclamation text-3xl animate-bounce"></i>
+                            Акциядағы тауарлардың жарамдылық мерзімі тез аяқталады. ТЕЗІРЕК ҚОЛДАНЫҢЫЗ!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 bg-emerald-950/70 text-white flex flex-col shadow-2xl">
+                    <h2 class="text-sm font-bold mb-6 uppercase underline decoration-emerald-500 decoration-2 underline-offset-8 tracking-wider">7-ТАПСЫРМА. Азық-түлік тізімі</h2>
+                    <p class="text-sm text-emerald-400 mb-10 italic font-bold">Пайдалы ас үшін тізім жаса:</p>
+                    <div class="space-y-12 flex-grow justify-center flex flex-col">
+                        <div>
+                            <label class="text-xs font-bold tracking-[0.2em] text-emerald-500 block mb-3 uppercase">Таңғы ас:</label>
+                            <input type="text" class="w-full bg-transparent border-b border-emerald-800 outline-none text-xl p-2 focus:border-white font-bold" placeholder="М: Сүт, жұмыртқа, сұлы...">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold tracking-[0.2em] text-emerald-500 block mb-3 uppercase">Түскі ас:</label>
+                            <input type="text" class="w-full bg-transparent border-b border-emerald-800 outline-none text-xl p-2 focus:border-white font-bold" placeholder="М: Сорпа, балық, көкөніс...">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold tracking-[0.2em] text-emerald-500 block mb-3 uppercase">Кешкі ас:</label>
+                            <input type="text" class="w-full bg-transparent border-b border-emerald-800 outline-none text-xl p-2 focus:border-white font-bold" placeholder="М: Айран, жеңіл салат...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: Motivation Letter -->
+        <div id="tab6" class="tab-content p-4 md:p-10 items-center justify-center">
+            <div class="glass-card p-10 max-w-4xl w-full border-t-4 border-amber-700/60 shadow-2xl">
+                <h2 class="text-lg font-bold text-center text-amber-950 mb-6 uppercase tracking-[0.3em] underline decoration-amber-400">8-ТАПСЫРМА</h2>
+                <p class="text-center text-slate-900 mb-8 text-base font-bold italic underline decoration-amber-200">"Пәлі, сол да сөз болып па?!" тақырыбында хат жаз.</p>
+                
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <button onclick="addW('Пай-пай!')" class="interjection-btn">Пай-пай!</button>
+                    <button onclick="addW('Алақай!')" class="interjection-btn">Алақай!</button>
+                    <button onclick="addW('Бәрекелді!')" class="interjection-btn">Бәрекелді!</button>
+                    <button onclick="addW('Ойбай-ай!')" class="interjection-btn">Ойбай-ай!</button>
+                    <button onclick="addW('Қап!')" class="interjection-btn">Қап!</button>
+                    <button onclick="addW('Әттең!')" class="interjection-btn">Әттең!</button>
+                </div>
+
+                <div class="bg-white/20 p-10 rounded-3xl border-4 border-double border-amber-300 relative">
+                    <textarea id="letterText" class="w-full bg-transparent outline-none text-lg leading-[2.5] h-[320px] text-slate-950 font-bold placeholder:text-amber-900/30" placeholder="Қымбатты досым..."></textarea>
+                    <div class="mt-6 text-right pr-6">
+                        <p class="text-amber-950 font-bold text-sm italic uppercase tracking-widest border-b-2 border-amber-500 inline-block px-3">Ізгі ниетпен: [Есімің]</p>
+                    </div>
+                </div>
+
+                <div class="mt-10 flex flex-col md:flex-row items-center justify-center gap-8">
+                    <div class="bg-amber-100/50 p-6 rounded-2xl border border-amber-300 text-center w-full max-w-sm">
+                        <h4 class="text-xs font-bold text-amber-950 mb-3 uppercase tracking-widest">Қорытынды: «Бір сөйлеммен» әдісі</h4>
+                        <input type="text" class="w-full p-3 rounded-xl outline-none font-bold text-base text-slate-900" placeholder="Бүгінгі сабақтан алған ойың...">
+                    </div>
+                    <button onclick="openTab('tab7')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-14 py-5 rounded-[2rem] font-bold text-base shadow-xl transition-all active:scale-95 uppercase tracking-widest">
+                        <i class="fas fa-arrow-right mr-2"></i> Келесі бөлім
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW TAB 7: Feedback -->
+        <div id="tab7" class="tab-content p-4 md:p-12 items-center justify-center">
+            <div class="glass-card p-10 max-w-5xl w-full text-center">
+                <h2 class="text-2xl font-bold text-slate-900 mb-8 uppercase tracking-widest">Сабақты қаншалықты меңгердіңіз?</h2>
+                <p class="text-slate-700 mb-10 text-lg">Бүгінгі өткен материалдарды түсіну деңгейіңізді таңдаңыз:</p>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Option 1 -->
+                    <div onclick="selectFeedback(this, 'fully')" class="feedback-option glass-card p-8 flex flex-col items-center gap-6 border-2 border-transparent">
+                        <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center shadow-inner">
+                            <i class="fas fa-smile-beam text-4xl text-emerald-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-900">Толық түсіндім</h3>
+                        <p class="text-sm text-slate-600 italic">Барлық тапсырманы еш қиындықсыз орындадым.</p>
+                    </div>
+                    
+                    <!-- Option 2 -->
+                    <div onclick="selectFeedback(this, 'questions')" class="feedback-option glass-card p-8 flex flex-col items-center gap-6 border-2 border-transparent">
+                        <div class="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center shadow-inner">
+                            <i class="fas fa-comment-dots text-4xl text-amber-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-amber-900">Сұрағым бар</h3>
+                        <p class="text-sm text-slate-600 italic">Кейбір тұстарын нақтылау қажет.</p>
+                    </div>
+                    
+                    <!-- Option 3 -->
+                    <div onclick="selectFeedback(this, 'not_fully')" class="feedback-option glass-card p-8 flex flex-col items-center gap-6 border-2 border-transparent">
+                        <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center shadow-inner">
+                            <i class="fas fa-frown text-4xl text-red-600"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-red-900">Түсінбедім</h3>
+                        <p class="text-sm text-slate-600 italic">Материал маған күрделі болды.</p>
+                    </div>
+                </div>
+
+                <div class="mt-12">
+                    <button onclick="finishWork()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-16 py-5 rounded-[2.5rem] font-bold text-lg shadow-2xl transition-all active:scale-95 uppercase tracking-[0.2em]">
+                        <i class="fas fa-check-double mr-2"></i> Жұмысты аяқтау
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Success Modal -->
+    <div id="finishModal" class="fixed inset-0 bg-slate-900/90 z-[100] hidden items-center justify-center p-6 backdrop-blur-3xl">
+        <div class="glass-card p-12 rounded-[4rem] text-center max-w-md border-b-[20px] border-emerald-600 bg-white/90">
+            <div class="w-32 h-32 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner border border-emerald-200">
+                <i class="fas fa-award text-6xl text-emerald-700 animate-bounce"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-950 mb-6 tracking-tighter uppercase">БӘРЕКЕЛДІ!</h2>
+            <p class="text-base text-slate-900 mb-10 font-bold leading-tight uppercase tracking-widest">Сабақтың барлық тапсырмасын сәтті орындап шықтың!</p>
+            <button onclick="location.reload()" class="bg-emerald-700 text-white px-14 py-4 rounded-[2rem] font-bold text-sm hover:bg-emerald-800 transition-all uppercase shadow-2xl">Қайта бастау</button>
+        </div>
+    </div>
+
+    <script>
+        // Әр бөлімнің фондық суреттері
+        const backgrounds = {
+            'tab1': 'https://ken-zhyloi.kz/images/moloko.jpg',
+            'tab2': 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=1200',
+            'tab3': 'https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?q=80&w=1200',
+            'tab4': 'https://images.unsplash.com/photo-1502657877623-f66bf489d236?q=80&w=1200',
+            'tab5': 'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1200',
+            'tab6': 'https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=1200',
+            'tab7': 'https://images.unsplash.com/photo-1506484381205-f7945653044d?q=80&w=1200' // Жаңа бөлім үшін фон
+        };
+
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            // Батырманы белсенді ету (егер батырма арқылы басылса)
+            const btn = Array.from(document.querySelectorAll('.nav-link')).find(b => b.getAttribute('onclick').includes(tabId));
+            if (btn) btn.classList.add('active');
+            
+            document.body.style.backgroundImage = `url('${backgrounds[tabId]}')`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setG(id, txt) {
+            const el = document.getElementById('gram' + id);
+            el.innerText = txt;
+            el.classList.add('text-emerald-900', 'bg-white/50', 'border-emerald-500');
+        }
+
+        function addW(txt) {
+            const area = document.getElementById('letterText');
+            area.value += txt + " ";
+            area.focus();
+        }
+
+        function selectFeedback(el, type) {
+            document.querySelectorAll('.feedback-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function finishWork() {
+            document.getElementById('finishModal').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
